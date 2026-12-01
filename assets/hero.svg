@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320" width="440" height="320">
+  <!-- Calendar Sync in ink: two calendars side by side, each meeting in one copied to the other as a plain blue block. -->
+  <defs>
+    <!-- Slight wobble so the strokes read as drawn by hand rather than set by a machine. -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="3.5" />
+    </filter>
+  </defs>
+
+  <g filter="url(#ink)" stroke="#1B1B1B" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The two calendar pages. White fill for dark mode. -->
+    <g fill="#FFFFFF" stroke-width="3.5">
+      <rect x="34" y="62" width="160" height="220" rx="12" />
+      <rect x="246" y="62" width="160" height="220" rx="12" />
+    </g>
+    <!-- Each page's header line, binder rings, and the faint lines between its hours. -->
+    <g fill="none" stroke-width="3">
+      <path d="M34 98 H194 M246 98 H406" />
+      <path d="M78 48 V76 M150 48 V76 M290 48 V76 M362 48 V76" stroke-width="5" />
+      <path d="M52 81 q7 -6 14 0 t14 0 t14 0 M264 81 q7 -6 14 0 t14 0 t14 0 t14 0" />
+    </g>
+    <g fill="none" stroke-width="1.5" stroke-dasharray="2 7">
+      <path d="M48 144 H180 M48 190 H180 M48 236 H180" />
+      <path d="M260 144 H392 M260 190 H392 M260 236 H392" />
+    </g>
+
+    <!-- A meeting in the left calendar, with its title, and the block it becomes on the right: time only. -->
+    <rect x="48" y="110" width="132" height="30" rx="6" fill="#FFFFFF" stroke-width="3" />
+    <path d="M60 126 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0 t14 0" fill="none" stroke-width="3" />
+    <rect x="260" y="110" width="132" height="30" rx="6" fill="#2F6FDB" stroke-width="3" />
+
+    <!-- A longer meeting in the right calendar, and its block on the left. -->
+    <rect x="260" y="196" width="132" height="54" rx="6" fill="#FFFFFF" stroke-width="3" />
+    <path d="M272 214 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0 M272 234 q7 -6 14 0 t14 0 t14 0" fill="none" stroke-width="3" />
+    <rect x="48" y="196" width="132" height="54" rx="6" fill="#2F6FDB" stroke-width="3" />
+
+    <!-- The arrows that carry each meeting across. -->
+    <g fill="none" stroke-width="3.5">
+      <path d="M204 125 H236 M226 116 L237 125 L226 134" />
+      <path d="M236 223 H204 M214 214 L203 223 L214 232" />
+    </g>
+  </g>
+</svg>
