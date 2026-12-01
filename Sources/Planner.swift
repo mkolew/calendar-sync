@@ -4,7 +4,7 @@ import Foundation
 /// The word every block's title ends in.
 let blockTitle = "Busy"
 
-/// The title of a block for a meeting in an account with this label: "(ACME) Busy", or "Busy" without a label.
+/// The title of a block for a meeting in an account with this label: "(CORP) Busy", or "Busy" without a label.
 func blockTitle(for label: String) -> String {
     label.isEmpty ? blockTitle : "(\(label)) \(blockTitle)"
 }
@@ -166,7 +166,7 @@ func selfTest() {
     // Declined, cancelled, free and all-day events are skipped.
     precondition(targets([event("1", "A", skip: true)]).isEmpty)
     // An event titled like a block is never mirrored.
-    precondition(targets([event("1", "A", title: blockTitle)]).isEmpty && targets([event("1", "A", title: "(ACME) Busy")]).isEmpty)
+    precondition(targets([event("1", "A", title: blockTitle)]).isEmpty && targets([event("1", "A", title: "(CORP) Busy")]).isEmpty)
     // A meeting beyond the window gets no block.
     precondition(targets([event("1", "A", hour: 400)]).isEmpty)
     // Each occurrence of a recurring meeting gets its own block.
@@ -193,7 +193,7 @@ func selfTest() {
     let unmarked = after.map { block -> Event in var copy = block; copy.blockKey = nil; return copy }
     precondition(plan(events: unmarked, accounts: accounts, until: until).isEmpty)
     // A block is titled after the account its meeting is in, and renamed in place when that label changes.
-    let named = [Account(id: "A", label: "ACME"), Account(id: "B", showsLabels: true), Account(id: "C")]
+    let named = [Account(id: "A", label: "CORP"), Account(id: "B", showsLabels: true), Account(id: "C")]
     let labelled = plan(events: [event("1", "A")], accounts: named, until: until)
     /// The block a plan creates in one account.
     func block(in account: String) -> (key: String, title: String, start: Date, end: Date) {
@@ -201,10 +201,10 @@ func selfTest() {
         preconditionFailure()
     }
     // Only an account that shows labels gets them: the other one learns nothing about the source.
-    precondition(block(in: "B").title == "(ACME) Busy" && block(in: "C").title == blockTitle)
+    precondition(block(in: "B").title == "(CORP) Busy" && block(in: "C").title == blockTitle)
     let stale = Event(id: "b", account: "B", title: blockTitle, start: block(in: "B").start, end: block(in: "B").end, blockKey: block(in: "B").key)
     let kept = Event(id: "c", account: "C", title: blockTitle, start: block(in: "C").start, end: block(in: "C").end, blockKey: block(in: "C").key)
-    precondition(plan(events: [event("1", "A"), stale, kept], accounts: named, until: until) == [.rename(id: "b", title: "(ACME) Busy")])
+    precondition(plan(events: [event("1", "A"), stale, kept], accounts: named, until: until) == [.rename(id: "b", title: "(CORP) Busy")])
     // The key shows nothing of the meeting.
     precondition(blockKey(meeting: "Secret", account: "A").count == 16)
     print("self-test passed")

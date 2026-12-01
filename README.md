@@ -35,7 +35,7 @@ It works with any account macOS can hold: Google, Microsoft 365, iCloud and othe
 2. In the menu, you tick **Include in sync** for each account that takes part.
 3. A meeting in one included account becomes a `Busy` block in every other included account.
 
-The block carries the meeting's time and nothing else of the meeting: no title, no attendees, no location, no description. Its title is plain `Busy`, unless you tick **Show source in blocks here** for the account that receives it. Then the title says which account the meeting is in: `(ACME) Busy` if you named that account ACME, `(Company) Busy` if it only has a role. When you change the setting, a name or a role, the next sync renames the existing blocks.
+The block carries the meeting's time and nothing else of the meeting: no title, no attendees, no location, no description. Its title is plain `Busy`, unless you tick **Show source in blocks here** for the account that receives it. Then the title says which account the meeting is in: `(CORP) Busy` if you named that account CORP, `(Company) Busy` if it only has a role. When you change the setting, a name or a role, the next sync renames the existing blocks.
 
 ## When a meeting gets no block
 

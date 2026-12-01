@@ -246,7 +246,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         field.stringValue = loadConfig().accounts[pick.account]?.name ?? ""
         let alert = NSAlert()
         alert.messageText = "Name for \(pick.value)"
-        alert.informativeText = "For example the company's name. Accounts with \"Show source in blocks here\" ticked get blocks titled with it, like \"(ACME) Busy\". Leave it empty to use the role."
+        alert.informativeText = "For example the company's name. Accounts with \"Show source in blocks here\" ticked get blocks titled with it, like \"(CORP) Busy\". Leave it empty to use the role."
         alert.accessoryView = field
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Cancel")
