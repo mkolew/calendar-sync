@@ -93,14 +93,22 @@ func plan(events: [Event], accounts: [Account], until: Date) -> [Action] {
         for key in keys { groupOf[key] = target }
     }
 
-    var wanted: [String: (account: String, title: String, start: Date, end: Date)] = [:]
+    /// The place of a block: its account and its time. Blocks are matched by it, because a server can change a meeting's UID.
+    func slot(_ account: String, _ start: Date, _ end: Date) -> String {
+        "\(account)|\(start.timeIntervalSince1970)|\(end.timeIntervalSince1970)"
+    }
+
+    var wanted: [String: (account: String, key: String, title: String, start: Date, end: Date)] = [:]
     for group in groups where !group.isEmpty {
         let lead = group.min { identity($0)[0] < identity($1)[0] }!
         let people = group.reduce(into: Set<String>()) { $0.formUnion($1.people) }
         let holders = Set(group.map(\.account))
         for account in accounts where !holders.contains(account.id) && account.emails.isDisjoint(with: people) {
-            wanted[blockKey(meeting: identity(lead)[0], account: account.id)] =
-                (account.id, account.showsLabels ? blockTitle(for: labels[lead.account] ?? "") : blockTitle, lead.start, lead.end)
+            let title = account.showsLabels ? blockTitle(for: labels[lead.account] ?? "") : blockTitle
+            let place = slot(account.id, lead.start, lead.end)
+            // Two meetings in one slot share one block; the smaller title wins, so the choice never flips.
+            if let taken = wanted[place], taken.title <= title { continue }
+            wanted[place] = (account.id, blockKey(meeting: identity(lead)[0], account: account.id), title, lead.start, lead.end)
         }
     }
 
@@ -108,21 +116,22 @@ func plan(events: [Event], accounts: [Account], until: Date) -> [Action] {
     var present = Set<String>()
     for block in events.filter({ $0.blockKey != nil }).sorted(by: { $0.id < $1.id }) {
         // Deleted when its meeting is gone, moved, or now held by the account, and when it is a duplicate.
-        guard let want = wanted[block.blockKey!], present.insert(block.blockKey!).inserted else {
+        let place = slot(block.account, block.start, block.end)
+        guard let want = wanted[place], present.insert(place).inserted else {
             actions.append(.delete(id: block.id))
             continue
         }
         // A changed account name or role renames the block in place.
         if block.title != want.title { actions.append(.rename(id: block.id, title: want.title)) }
     }
-    for (key, block) in wanted.sorted(by: { $0.key < $1.key }) where !present.contains(key) {
+    for (place, block) in wanted.sorted(by: { $0.key < $1.key }) where !present.contains(place) {
         // A block that lost its marker still occupies the slot: a second one would only pile up.
         let orphan = events.contains {
             $0.blockKey == nil && $0.account == block.account && isBlockTitle($0.title)
                 && $0.start == block.start && $0.end == block.end
         }
         if !orphan {
-            actions.append(.create(account: block.account, key: key, title: block.title, start: block.start, end: block.end))
+            actions.append(.create(account: block.account, key: block.key, title: block.title, start: block.start, end: block.end))
         }
     }
     return actions
@@ -178,6 +187,8 @@ func selfTest() {
     // A second sync right after the first changes nothing.
     let after = synced([event("1", "A")])
     precondition(after.count == 3 && plan(events: after, accounts: accounts, until: until).isEmpty)
+    // A meeting whose UID the server changed keeps its blocks.
+    precondition(plan(events: [event("1", "A", uid: "x/RID=1")] + synced([event("1", "A", uid: "x")]).dropFirst(), accounts: accounts, until: until).isEmpty)
     // A meeting that is gone takes its blocks with it.
     precondition(plan(events: Array(after.dropFirst()), accounts: accounts, until: until).count == 2)
     // A moved meeting loses its old blocks and gets new ones.
