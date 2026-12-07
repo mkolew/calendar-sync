@@ -118,6 +118,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 calendarMenu.addItem(withTitle: "Read only: it blocks the others, but gets no blocks", action: nil, keyEquivalent: "")
             }
             if isAccount { submenu.addItem(withTitle: "Calendar", action: nil, keyEquivalent: "").submenu = calendarMenu }
+            let others = source.calendars(for: .event).filter { $0 != main }.sorted { $0.title < $1.title }
+            if isAccount, main != nil, !others.isEmpty {
+                let readMenu = NSMenu()
+                for calendar in others {
+                    add(calendar.title, #selector(toggleAlsoRead(_:)), Pick(id, calendar.calendarIdentifier), to: readMenu)
+                        .state = settings.alsoRead.contains(calendar.calendarIdentifier) ? .on : .off
+                }
+                submenu.addItem(withTitle: "Also read", action: nil, keyEquivalent: "").submenu = readMenu
+            }
             if main != nil {
                 add("Receive Busy blocks", #selector(toggleReceive(_:)), Pick(id), to: submenu).state = settings.receivesBlocks ? .on : .off
                 add("Show source in blocks here", #selector(toggleLabels(_:)), Pick(id), to: submenu).state = settings.showsLabels ? .on : .off
@@ -244,6 +253,17 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func setCalendar(_ sender: NSMenuItem) {
         guard let pick = sender.representedObject as? Pick else { return }
         change(pick.account) { $0.calendar = pick.value }
+    }
+
+    @objc private func toggleAlsoRead(_ sender: NSMenuItem) {
+        guard let pick = sender.representedObject as? Pick else { return }
+        change(pick.account) { settings in
+            if settings.alsoRead.contains(pick.value) {
+                settings.alsoRead.removeAll { $0 == pick.value }
+            } else {
+                settings.alsoRead.append(pick.value)
+            }
+        }
     }
 
     @objc private func editName(_ sender: NSMenuItem) {

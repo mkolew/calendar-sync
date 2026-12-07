@@ -18,6 +18,8 @@ struct AccountConfig: Codable {
     var receivesBlocks = true
     /// The calendar that is read and that receives the blocks; nil picks the account's main one.
     var calendar: String? = nil
+    /// More calendars of the account whose events are read; no blocks go to them.
+    var alsoRead: [String] = []
     /// Extra addresses of the user in this account, beyond the ones the events show.
     var emails: [String] = []
 
@@ -35,6 +37,7 @@ struct AccountConfig: Codable {
         showsLabels = try values.decodeIfPresent(Bool.self, forKey: .showsLabels) ?? showsLabels
         receivesBlocks = try values.decodeIfPresent(Bool.self, forKey: .receivesBlocks) ?? receivesBlocks
         calendar = try values.decodeIfPresent(String.self, forKey: .calendar)
+        alsoRead = try values.decodeIfPresent([String].self, forKey: .alsoRead) ?? alsoRead
         emails = try values.decodeIfPresent([String].self, forKey: .emails) ?? emails
     }
 }
@@ -145,8 +148,10 @@ func sync(dryRun: Bool) -> SyncResult {
         let main = mainCalendar(of: source, settings: settings)
         targets[id] = main
         names[id] = name(of: source)
-        // Only the main calendar is read: an account's other calendars hold holidays and other people's events.
-        let calendars = main.map { [$0] } ?? Array(source.calendars(for: .event))
+        // Only the main calendar is read, plus the ones the user added: the others hold holidays and other people's events.
+        let calendars = main.map { main in [main] + source.calendars(for: .event).filter {
+            $0 != main && settings.alsoRead.contains($0.calendarIdentifier)
+        } } ?? Array(source.calendars(for: .event))
         var emails = Set(settings.emails.map { $0.lowercased() })
         let range = store.predicateForEvents(withStart: from, end: fetchEnd, calendars: calendars)
         for item in store.events(matching: range) {

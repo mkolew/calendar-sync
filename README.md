@@ -54,6 +54,7 @@ The app knows your address in each account from the meetings it reads. If you ar
   - **Receive Busy blocks** is on by default. Untick it for an account that must block the others but get no blocks itself; the next sync removes the blocks it already has.
   - **Show source in blocks here** titles the blocks in this account after the account each meeting is in. It is off by default. Tick it for your own company's calendar, to see where a block comes from; leave it off for a client, so they only see `Busy`.
   - **Calendar** picks the calendar that is read and that receives the blocks. Leave it on the account's main calendar: colleagues only see that one when they check if you are free.
+  - **Also read** ticks more calendars of the account, such as a family calendar. Their events block the other accounts too. Blocks still go only to the calendar picked under **Calendar**.
   - **Edit emails…** adds your other addresses in that account.
   - **Delete account…** opens the account in System Settings, where macOS asks you to confirm.
 - **Sync now** fetches fresh data and syncs, from the start of this week onwards.
