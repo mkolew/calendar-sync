@@ -110,23 +110,17 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("Name…", #selector(editName(_:)), Pick(id, name(of: source)), to: submenu)
             let calendarMenu = NSMenu()
             let main = mainCalendar(of: source, settings: settings)
-            for calendar in writableCalendars(of: source) {
-                add(calendar.title, #selector(setCalendar(_:)), Pick(id, calendar.calendarIdentifier), to: calendarMenu)
-                    .state = calendar == main ? .on : .off
+            // Every ticked calendar is read; with more than one ticked, the menu says which one gets the blocks.
+            let ticked = source.calendars(for: .event).filter { $0 == main || settings.alsoRead.contains($0.calendarIdentifier) }
+            for calendar in source.calendars(for: .event).sorted(by: { $0.title < $1.title }) where main != nil {
+                let marked = calendar == main && settings.receivesBlocks && ticked.count > 1
+                add(calendar.title + (marked ? " · gets the blocks" : ""), #selector(toggleCalendar(_:)),
+                    Pick(id, calendar.calendarIdentifier), to: calendarMenu).state = ticked.contains(calendar) ? .on : .off
             }
             if main == nil {
                 calendarMenu.addItem(withTitle: "Read only: it blocks the others, but gets no blocks", action: nil, keyEquivalent: "")
             }
-            if isAccount { submenu.addItem(withTitle: "Calendar", action: nil, keyEquivalent: "").submenu = calendarMenu }
-            let others = source.calendars(for: .event).filter { $0 != main }.sorted { $0.title < $1.title }
-            if isAccount, main != nil, !others.isEmpty {
-                let readMenu = NSMenu()
-                for calendar in others {
-                    add(calendar.title, #selector(toggleAlsoRead(_:)), Pick(id, calendar.calendarIdentifier), to: readMenu)
-                        .state = settings.alsoRead.contains(calendar.calendarIdentifier) ? .on : .off
-                }
-                submenu.addItem(withTitle: "Also read", action: nil, keyEquivalent: "").submenu = readMenu
-            }
+            if isAccount { submenu.addItem(withTitle: "Calendars", action: nil, keyEquivalent: "").submenu = calendarMenu }
             if main != nil {
                 add("Receive Busy blocks", #selector(toggleReceive(_:)), Pick(id), to: submenu).state = settings.receivesBlocks ? .on : .off
                 add("Show source in blocks here", #selector(toggleLabels(_:)), Pick(id), to: submenu).state = settings.showsLabels ? .on : .off
@@ -250,18 +244,19 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         change(pick.account) { $0.role = pick.value }
     }
 
-    @objc private func setCalendar(_ sender: NSMenuItem) {
-        guard let pick = sender.representedObject as? Pick else { return }
-        change(pick.account) { $0.calendar = pick.value }
-    }
-
-    @objc private func toggleAlsoRead(_ sender: NSMenuItem) {
-        guard let pick = sender.representedObject as? Pick else { return }
+    /// Ticks or unticks one calendar of an account; at least one calendar that takes blocks stays ticked.
+    @objc private func toggleCalendar(_ sender: NSMenuItem) {
+        guard let pick = sender.representedObject as? Pick,
+              let source = accountSources().first(where: { $0.sourceIdentifier == pick.account }) else { return }
         change(pick.account) { settings in
             if settings.alsoRead.contains(pick.value) {
                 settings.alsoRead.removeAll { $0 == pick.value }
-            } else {
+            } else if mainCalendar(of: source, settings: settings)?.calendarIdentifier != pick.value {
                 settings.alsoRead.append(pick.value)
+            } else if let next = writableCalendars(of: source).first(where: { settings.alsoRead.contains($0.calendarIdentifier) }) {
+                // Unticking the calendar that gets the blocks hands that job to another ticked one.
+                settings.calendar = next.calendarIdentifier
+                settings.alsoRead.removeAll { $0 == next.calendarIdentifier }
             }
         }
     }

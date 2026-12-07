@@ -16,7 +16,7 @@ struct AccountConfig: Codable {
     var showsLabels = false
     /// False keeps the app's blocks out of this account; its own meetings still block the others.
     var receivesBlocks = true
-    /// The calendar that is read and that receives the blocks; nil picks the account's main one.
+    /// The calendar that receives the blocks, and is read; nil picks the account's main one.
     var calendar: String? = nil
     /// More calendars of the account whose events are read; no blocks go to them.
     var alsoRead: [String] = []
