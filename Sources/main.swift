@@ -119,6 +119,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             if isAccount { submenu.addItem(withTitle: "Calendar", action: nil, keyEquivalent: "").submenu = calendarMenu }
             if main != nil {
+                add("Receive Busy blocks", #selector(toggleReceive(_:)), Pick(id), to: submenu).state = settings.receivesBlocks ? .on : .off
                 add("Show source in blocks here", #selector(toggleLabels(_:)), Pick(id), to: submenu).state = settings.showsLabels ? .on : .off
             }
             add("Edit emails…", #selector(editEmails(_:)), Pick(id, name(of: source)), to: submenu)
@@ -228,6 +229,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleLabels(_ sender: NSMenuItem) {
         guard let pick = sender.representedObject as? Pick else { return }
         change(pick.account) { $0.showsLabels.toggle() }
+    }
+
+    @objc private func toggleReceive(_ sender: NSMenuItem) {
+        guard let pick = sender.representedObject as? Pick else { return }
+        change(pick.account) { $0.receivesBlocks.toggle() }
     }
 
     @objc private func setRole(_ sender: NSMenuItem) {

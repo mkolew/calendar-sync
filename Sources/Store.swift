@@ -14,6 +14,8 @@ struct AccountConfig: Codable {
     var name = ""
     /// True when the blocks written into this account say which account the meeting is in.
     var showsLabels = false
+    /// False keeps the app's blocks out of this account; its own meetings still block the others.
+    var receivesBlocks = true
     /// The calendar that is read and that receives the blocks; nil picks the account's main one.
     var calendar: String? = nil
     /// Extra addresses of the user in this account, beyond the ones the events show.
@@ -31,6 +33,7 @@ struct AccountConfig: Codable {
         role = try values.decodeIfPresent(String.self, forKey: .role) ?? role
         name = try values.decodeIfPresent(String.self, forKey: .name) ?? name
         showsLabels = try values.decodeIfPresent(Bool.self, forKey: .showsLabels) ?? showsLabels
+        receivesBlocks = try values.decodeIfPresent(Bool.self, forKey: .receivesBlocks) ?? receivesBlocks
         calendar = try values.decodeIfPresent(String.self, forKey: .calendar)
         emails = try values.decodeIfPresent([String].self, forKey: .emails) ?? emails
     }
@@ -160,7 +163,8 @@ func sync(dryRun: Bool) -> SyncResult {
                     || me.contains { $0.participantStatus == .declined },
                 blockKey: key))
         }
-        accounts.append(Account(id: id, emails: emails.subtracting([""]), label: settings.label, showsLabels: settings.showsLabels))
+        accounts.append(Account(id: id, emails: emails.subtracting([""]), label: settings.label, showsLabels: settings.showsLabels,
+                                receivesBlocks: settings.receivesBlocks))
     }
     if accounts.count < 2 { result.problem = "Include at least two accounts" }
 

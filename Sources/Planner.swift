@@ -22,6 +22,8 @@ struct Account {
     var label = ""
     /// True when the blocks written into this account say which account the meeting is in.
     var showsLabels = false
+    /// False when the account gets no blocks; its own meetings still block the others.
+    var receivesBlocks = true
 }
 
 /// One event occurrence, reduced to what the sync rules need.
@@ -103,7 +105,7 @@ func plan(events: [Event], accounts: [Account], until: Date) -> [Action] {
         let lead = group.min { identity($0)[0] < identity($1)[0] }!
         let people = group.reduce(into: Set<String>()) { $0.formUnion($1.people) }
         let holders = Set(group.map(\.account))
-        for account in accounts where !holders.contains(account.id) && account.emails.isDisjoint(with: people) {
+        for account in accounts where account.receivesBlocks && !holders.contains(account.id) && account.emails.isDisjoint(with: people) {
             let title = account.showsLabels ? blockTitle(for: labels[lead.account] ?? "") : blockTitle
             let place = slot(account.id, lead.start, lead.end)
             // Two meetings in one slot share one block; the smaller title wins, so the choice never flips.
@@ -216,6 +218,12 @@ func selfTest() {
     let stale = Event(id: "b", account: "B", title: blockTitle, start: block(in: "B").start, end: block(in: "B").end, blockKey: block(in: "B").key)
     let kept = Event(id: "c", account: "C", title: blockTitle, start: block(in: "C").start, end: block(in: "C").end, blockKey: block(in: "C").key)
     precondition(plan(events: [event("1", "A"), stale, kept], accounts: named, until: until) == [.rename(id: "b", title: "(CORP) Busy")])
+    // An account that receives no blocks still blocks the others, and loses the blocks it has.
+    let oneWay = [Account(id: "A"), Account(id: "B", receivesBlocks: false)]
+    precondition(plan(events: [event("1", "B")], accounts: oneWay, until: until).count == 1)
+    precondition(plan(events: [event("1", "A"), Event(id: "old", account: "B", title: blockTitle, start: event("1", "A").start,
+                                                      end: event("1", "A").end, blockKey: "k")],
+                      accounts: oneWay, until: until) == [.delete(id: "old")])
     // The key shows nothing of the meeting.
     precondition(blockKey(meeting: "Secret", account: "A").count == 16)
     print("self-test passed")

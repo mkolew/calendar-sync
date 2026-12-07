@@ -33,7 +33,7 @@ It works with any account macOS can hold: Google, Microsoft 365, iCloud and othe
 
 1. You add your accounts to macOS, in System Settings → Internet Accounts, with Calendars turned on. **Add account…** opens that pane.
 2. In the menu, you tick **Include in sync** for each account that takes part.
-3. A meeting in one included account becomes a `Busy` block in every other included account.
+3. A meeting in one included account becomes a `Busy` block in every other included account. To keep the blocks out of an account, such as a personal one, untick its **Receive Busy blocks**: its meetings still block the others.
 
 The block carries the meeting's time and nothing else of the meeting: no title, no attendees, no location, no description. Its title is plain `Busy`, unless you tick **Show source in blocks here** for the account that receives it. Then the title says which account the meeting is in: `(CORP) Busy` if you named that account CORP, `(Company) Busy` if it only has a role. When you change the setting, a name or a role, the next sync renames the existing blocks.
 
@@ -51,6 +51,7 @@ The app knows your address in each account from the meetings it reads. If you ar
   - **Include in sync** turns the account on or off.
   - **Role** labels it Personal, Company, Client, Other or None. Every included account blocks every other one, whatever its role.
   - **Name…** gives the account your own name, such as the company's. Name and role only show in the accounts where **Show source in blocks here** is ticked.
+  - **Receive Busy blocks** is on by default. Untick it for an account that must block the others but get no blocks itself; the next sync removes the blocks it already has.
   - **Show source in blocks here** titles the blocks in this account after the account each meeting is in. It is off by default. Tick it for your own company's calendar, to see where a block comes from; leave it off for a client, so they only see `Busy`.
   - **Calendar** picks the calendar that is read and that receives the blocks. Leave it on the account's main calendar: colleagues only see that one when they check if you are free.
   - **Edit emails…** adds your other addresses in that account.
